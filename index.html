@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shiva Thiagarajan — Digital Design Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lime: #C9A84C;
+    --coral: #A85C3A;
+    --cyan: #7B9EB8;
+    --navy: #0F0D0A;
+    --navy2: #181410;
+    --navy3: #221D17;
+    --white: #F0EAD6;
+    --muted: #8A7D68;
+    --border: rgba(201,168,76,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ── */
+  .cursor {
+    width: 14px; height: 14px;
+    background: var(--lime);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.08s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor.big { width: 40px; height: 40px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 1.2rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    background: rgba(15,13,10,0.82);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Righteous', sans-serif;
+    font-size: 1.3rem;
+    color: var(--lime);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--lime); }
+
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 32px; height: 32px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .nav-toggle span {
+    display: block;
+    width: 100%; height: 2px;
+    background: var(--white);
+    transition: transform 0.25s, opacity 0.25s;
+  }
+  .nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-toggle.open span:nth-child(2) { opacity: 0; }
+  .nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 8rem 3rem 4rem;
+    position: relative; overflow: hidden;
+  }
+
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 32px; height: 2px;
+    background: var(--lime);
+  }
+
+  h1 {
+    font-family: 'Righteous', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 7.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 0.2em;
+  }
+
+  h1 .accent { color: var(--lime); }
+
+  .hero-role {
+    font-family: 'Righteous', sans-serif;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+
+  .hero-role span {
+    color: var(--coral);
+  }
+
+  .hero-desc {
+    max-width: 540px;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    font-size: 0.95rem;
+  }
+
+  .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.8rem;
+    border-radius: 100px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+  }
+  .btn:hover { transform: translateY(-3px); }
+
+  .btn-primary {
+    background: var(--lime);
+    color: var(--navy);
+    box-shadow: 0 0 30px rgba(201,168,76,0.2);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 40px rgba(201,168,76,0.35); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    border: 1.5px solid rgba(240,234,214,0.25);
+  }
+  .btn-outline:hover { border-color: var(--white); }
+
+  /* floating chips */
+  .chip {
+    position: absolute;
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    animation: float 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .chip.c1 { top: 8%;  right: 8%;  animation-delay: 0s; }
+  .chip.c2 { top: 20%; right: 4%;  animation-delay: 0.6s; }
+  .chip.c3 { top: 32%; right: 10%; animation-delay: 1.2s; }
+  .chip.c4 { top: 44%; right: 5%;  animation-delay: 1.8s; }
+  .chip.c5 { top: 56%; right: 9%;  animation-delay: 2.4s; }
+  .chip.c6 { top: 68%; right: 4%;  animation-delay: 3.0s; }
+  .chip.c7 { top: 80%; right: 8%;  animation-delay: 3.6s; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50% { transform: translateY(-12px) rotate(1deg); }
+  }
+
+  /* ── SECTION SHARED ── */
+  section { padding: 6rem 3rem; }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 0.8rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 24px; height: 2px;
+    background: var(--lime);
+  }
+
+  h2 {
+    font-family: 'Righteous', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  /* ── ABOUT ── */
+  #about { background: var(--navy2); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    margin-top: 3rem;
+  }
+
+  .about-text p { color: var(--muted); margin-bottom: 1rem; font-size: 0.95rem; }
+  .about-text p strong { color: var(--white); font-weight: 500; }
+
+  .about-stats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* orbit / constellation layout */
+  .orbit-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+  }
+
+  .orbit-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .orbit-svg line {
+    stroke: var(--lime);
+    stroke-opacity: 0.35;
+    stroke-width: 0.5;
+    stroke-dasharray: 2 2;
+  }
+
+  .orbit-center {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(201,168,76,0.35), var(--navy3) 70%);
+    border: 1.5px solid var(--lime);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    animation: pulseGlow 3s ease-in-out infinite;
+    z-index: 2;
+  }
+  .orbit-center-label {
+    font-family: 'Righteous', sans-serif;
+    font-size: 1.35rem;
+    color: var(--lime);
+  }
+  .orbit-center-sub {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 28px rgba(201,168,76,0.25); }
+    50%      { box-shadow: 0 0 52px rgba(201,168,76,0.5); }
+  }
+
+  .orbit-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 128px;
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.9rem 0.6rem;
+    text-align: center;
+    transition: transform 0.25s, border-color 0.25s;
+    z-index: 2;
+  }
+  .orbit-node:hover { transform: translate(-50%, -50%) translateY(-4px); border-color: var(--lime); }
+  .orbit-node.node-top   { top: 8%;  left: 50%; }
+  .orbit-node.node-right { top: 74%; left: 85%; }
+  .orbit-node.node-left  { top: 74%; left: 15%; }
+
+  .orbit-node .stat-icon { font-size: 1.4rem; margin-bottom: 0.4rem; opacity: 0.9; }
+  .orbit-node-title {
+    font-family: 'Righteous', sans-serif;
+    font-size: 0.92rem;
+    color: var(--white);
+    line-height: 1.25;
+  }
+
+  .edu-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(200,255,0,0.08);
+    border: 1px solid rgba(200,255,0,0.2);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    font-size: 0.78rem;
+    color: var(--lime);
+    margin-top: 1.5rem;
+    margin-right: 0.5rem;
+    display: inline-flex;
+  }
+
+  /* ── PORTFOLIO ── */
+  #portfolio { background: var(--navy); }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .project-card {
+    background: var(--navy2);
+    border: 1px solid rgba(200,255,0,0.12);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--lime), var(--cyan));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover { transform: translateY(-6px); border-color: rgba(200,255,0,0.3); box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+  .project-card:hover::before { opacity: 1; }
+
+  .project-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .icon-lime { background: rgba(201,168,76,0.12); }
+  .icon-coral { background: rgba(168,92,58,0.12); }
+  .icon-cyan { background: rgba(123,158,184,0.12); }
+
+  .project-card h3 {
+    font-family: 'Righteous', sans-serif;
+    font-size: 1.15rem;
+    margin-bottom: 0.6rem;
+    color: var(--white);
+  }
+  .project-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.65; margin-bottom: 1.2rem; }
+
+  .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+    border-radius: 100px;
+    background: rgba(201,168,76,0.08);
+    color: var(--lime);
+    border: 1px solid rgba(201,168,76,0.2);
+  }
+  .tag.coral { background: rgba(168,92,58,0.08); color: var(--coral); border-color: rgba(168,92,58,0.2); }
+  .tag.cyan  { background: rgba(123,158,184,0.08); color: var(--cyan); border-color: rgba(123,158,184,0.2); }
+
+  /* ── EXPERIENCE ── */
+  #experience { background: var(--navy2); }
+
+  .exp-list { margin-top: 3rem; display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .exp-item {
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: transform 0.25s, border-color 0.25s;
+  }
+  .exp-item:hover { transform: translateY(-4px); border-color: var(--lime); }
+
+  .exp-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    flex-wrap: wrap; gap: 0.5rem;
+    margin-bottom: 0.3rem;
+  }
+  .exp-role {
+    font-family: 'Righteous', sans-serif;
+    font-size: 1.1rem;
+    color: var(--white);
+  }
+  .exp-dates {
+    font-size: 0.75rem;
+    color: var(--lime);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  .exp-company {
+    font-size: 0.85rem;
+    color: var(--coral);
+    margin-bottom: 1rem;
+  }
+  .exp-item ul { padding-left: 1.2rem; }
+  .exp-item li { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.4rem; line-height: 1.6; }
+  .exp-item li strong { color: var(--lime); font-weight: 500; }
+
+  /* ── PUBLICATIONS ── */
+  #publications { background: var(--navy); }
+
+  .pub-list { margin-top: 3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+  .pub-item {
+    background: var(--navy2);
+    border: 1px solid rgba(200,255,0,0.12);
+    border-radius: 16px;
+    padding: 1.6rem 2rem;
+    transition: border-color 0.25s;
+  }
+  .pub-item:hover { border-color: rgba(200,255,0,0.3); }
+  .pub-title { font-size: 0.95rem; color: var(--white); margin-bottom: 0.4rem; line-height: 1.5; }
+  .pub-meta { font-size: 0.8rem; color: var(--muted); }
+  .pub-venue { color: var(--cyan); font-style: italic; }
+
+  /* ── SKILLS ── */
+  #skills { background: var(--navy2); }
+
+  .skills-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 3rem;
+  }
+
+  .skills-group-title {
+    font-family: 'Righteous', sans-serif;
+    font-size: 1rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+  }
+  .tool-item {
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.8rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .tool-item:hover { color: var(--lime); border-color: rgba(201,168,76,0.35); }
+  .tool-icon { font-size: 1.4rem; margin-bottom: 0.3rem; }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--navy);
+    text-align: center;
+  }
+
+  .contact-box {
+    max-width: 560px;
+    margin: 3rem auto 0;
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+  }
+  .contact-box p { color: var(--muted); margin-bottom: 2rem; font-size: 0.9rem; }
+
+  .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+  .contact-link {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.65rem 1.4rem;
+    border-radius: 100px;
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .contact-link:hover { border-color: var(--lime); color: var(--lime); transform: translateY(-3px); }
+  .contact-link svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+
+  .contact-email {
+    display: block;
+    font-family: 'Righteous', sans-serif;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    color: var(--lime);
+    text-decoration: none;
+    margin-bottom: 0.5rem;
+    transition: opacity 0.2s;
+  }
+  .contact-email:hover { opacity: 0.75; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  /* ── REVEAL ANIMATIONS ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal:nth-child(2) { transition-delay: 0.1s; }
+  .reveal:nth-child(3) { transition-delay: 0.2s; }
+  .reveal:nth-child(4) { transition-delay: 0.3s; }
+
+  /* ── HERO ANIM ── */
+  .hero-eyebrow { opacity: 0; animation: fadeUp 0.6s ease 0.2s forwards; }
+  h1             { opacity: 0; animation: fadeUp 0.7s ease 0.4s forwards; }
+  .hero-role     { opacity: 0; animation: fadeUp 0.7s ease 0.6s forwards; }
+  .hero-desc     { opacity: 0; animation: fadeUp 0.6s ease 0.8s forwards; }
+  .btn-group     { opacity: 0; animation: fadeUp 0.6s ease 1s forwards; }
+  .chip          { opacity: 0; animation: chipIn 0.5s ease forwards; }
+  .chip.c1 { animation-delay: 1.2s; }
+  .chip.c2 { animation-delay: 1.4s; }
+  .chip.c3 { animation-delay: 1.6s; }
+  .chip.c4 { animation-delay: 1.8s; }
+  .chip.c5 { animation-delay: 2.0s; }
+  .chip.c6 { animation-delay: 2.2s; }
+  .chip.c7 { animation-delay: 2.4s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes chipIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    section { padding: 4rem 1.5rem; }
+    #hero { padding: 6rem 1.5rem 3rem; }
+    .about-grid, .skills-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .orbit-wrap { max-width: 300px; }
+    .orbit-center { width: 90px; height: 90px; }
+    .orbit-center-label { font-size: 1.05rem; }
+    .orbit-node { width: 100px; padding: 0.6rem 0.4rem; }
+    .orbit-node-title { font-size: 0.78rem; }
+    .chip { display: none; }
+
+    .nav-toggle { display: flex; }
+
+    .nav-links {
+      position: fixed;
+      top: 0; right: 0;
+      height: 100vh;
+      width: min(72vw, 280px);
+      flex-direction: column;
+      gap: 0;
+      background: var(--navy2);
+      border-left: 1px solid var(--border);
+      padding: 6rem 2rem 2rem;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      z-index: 99;
+    }
+    .nav-links.open { transform: translateX(0); }
+    .nav-links a {
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- custom cursor -->
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">ST</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#publications">Publications</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="grid-bg"></div>
+
+  <div class="hero-eyebrow">Building silicon at Apple</div>
+  <h1>Shiva<br><span class="accent">Thiagarajan</span></h1>
+  <p class="hero-role">Digital Design Engineer @ <span>Apple</span></p>
+  <p class="hero-desc">
+    Building circuits engineered by intelligence. I architect AI-driven circuit design flows that sit at the intersection of circuit development, AI models, PDKs, and EDA tools.
+  </p>
+  <div class="btn-group">
+    <a class="btn btn-primary" href="#portfolio">See My Work</a>
+    <a class="btn btn-outline" href="#contact">Get in Touch</a>
+  </div>
+
+  <!-- floating chips -->
+  <div class="chip c1">⚡ Circuit Design Flows</div>
+  <div class="chip c2">🕸️ ML/Graph Neural Networks</div>
+  <div class="chip c3">📐 Stdcell Design</div>
+  <div class="chip c4">🧠 PPA Prediction</div>
+  <div class="chip c5">⚗️ Circuit/SPICE Modeling</div>
+  <div class="chip c6">🏗️ Physical Design</div>
+  <div class="chip c7">⏱️ STA</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">Who I Am</div>
+  <h2>Engineer. Researcher.<br>Problem Solver.</h2>
+
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        I'm <strong>Shiva Thiagarajan</strong>, a Digital Design Engineer at <strong>Apple</strong>, where I work at the intersection of artificial intelligence and semiconductor design.
+      </p>
+      <p>
+        My work spans three core areas — <strong>Foundry/Tech</strong>, <strong>EDA Automation</strong>, and <strong>Circuit Design</strong> — all powered by artificial intelligence. I build AI-driven flows to develop new standard cells from the ground up, automate EDA processes across the design flow, and create models to predict circuit <strong>PPA (Power, Performance, Area)</strong> across different process technology nodes.
+      </p>
+      <p>
+        Outside of work, I enjoy exploring analog circuits, system architecture, and RTL development — chasing a deeper understanding of how chips come together, end to end.
+      </p>
+      <div>
+        <span class="edu-badge">🎓 PhD in EE · UT Dallas (2018–2023)</span>
+        <span class="edu-badge">🎓 M.S. in EE · UT Dallas (2016–2019)</span>
+        <span class="edu-badge">🎓 B.Tech in EEE · SRM University (2012–2016)</span>
+      </div>
+    </div>
+
+    <div class="about-stats reveal">
+      <div class="orbit-wrap">
+        <svg class="orbit-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <line x1="50" y1="50" x2="50" y2="8"></line>
+          <line x1="50" y1="50" x2="85" y2="74"></line>
+          <line x1="50" y1="50" x2="15" y2="74"></line>
+        </svg>
+        <div class="orbit-center">
+          <div class="orbit-center-label">AI</div>
+          <div class="orbit-center-sub">Powered</div>
+        </div>
+        <div class="orbit-node node-top">
+          <div class="stat-icon">🏭</div>
+          <div class="orbit-node-title">Foundry / Tech</div>
+        </div>
+        <div class="orbit-node node-right">
+          <div class="stat-icon">🤖</div>
+          <div class="orbit-node-title">EDA Automation</div>
+        </div>
+        <div class="orbit-node node-left">
+          <div class="stat-icon">🧩</div>
+          <div class="orbit-node-title">Circuit Design</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">Where I've Worked</div>
+  <h2>Experience</h2>
+
+  <div class="exp-list">
+
+    <div class="exp-item reveal">
+      <div class="exp-head">
+        <span class="exp-role">Digital Design Engineer</span>
+        <span class="exp-dates">Jun 2023 – Present</span>
+      </div>
+      <div class="exp-company">Apple</div>
+      <ul>
+        <li>Building <strong>AI-driven workflows</strong> that make CMOS circuit design smarter — <strong>RC prediction</strong>, <strong>PPA estimation</strong>, and generating full <strong>industrial-grade libraries</strong>.</li>
+        <li>Engineering <strong>circuit models</strong> that hold up under real silicon variation — <strong>characterization recipes</strong>, <strong>variation modeling</strong>, and <strong>device aging</strong>.</li>
+        <li>Driving <strong>cross-functional collaboration</strong> and new initiatives across CAD, foundry, and tool vendor teams to move these ideas from concept to production.</li>
+      </ul>
+    </div>
+
+    <div class="exp-item reveal">
+      <div class="exp-head">
+        <span class="exp-role">Product Development Pathfinding Intern</span>
+        <span class="exp-dates">Jun 2020 – Dec 2020</span>
+      </div>
+      <div class="exp-company">Intel Corp.</div>
+      <ul>
+        <li>Implemented design flow modifications including <strong>re-characterization of cell libraries</strong>, <strong>synthesis, placement and routing</strong>, and <strong>static timing analysis</strong> to improve design yield.</li>
+        <li>Established <strong>defect-based delay characterization</strong> of cell libraries to model the tolerance of standard cells to manufacturing defects and implemented <strong>RTL synthesis flows</strong> to generate robust design netlists.</li>
+        <li>Developed <strong>ATPG test content</strong> for accelerating latent defects in manufactured ICs, <strong>scan test generation</strong>, and timing experiments to improve IC design robustness.</li>
+      </ul>
+    </div>
+
+    <div class="exp-item reveal">
+      <div class="exp-head">
+        <span class="exp-role">CAD Research Intern</span>
+        <span class="exp-dates">May 2019 – Aug 2019</span>
+      </div>
+      <div class="exp-company">Intel Corp.</div>
+      <ul>
+        <li>Worked on <strong>synthesizing design netlists</strong> to improve manufacturing defect tolerance in integrated circuits.</li>
+        <li>Focused on <strong>standard cell library characterization</strong>, <strong>CAD design flow development</strong>, and <strong>graph optimization techniques</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="exp-item reveal">
+      <div class="exp-head">
+        <span class="exp-role">CAD Research Intern</span>
+        <span class="exp-dates">May 2018 – Aug 2018</span>
+      </div>
+      <div class="exp-company">Intel Corp.</div>
+      <ul>
+        <li>Involved in <strong>defect tolerance analysis</strong> of integrated circuits to identify design features for defect tolerance using <strong>machine learning</strong>.</li>
+        <li>Developed machine learning-based solutions for <strong>feature extraction and classification</strong> on IC circuit designs using <strong>Support Vector Machines (SVM)</strong> and <strong>sub-graph mining</strong> techniques.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="section-label">Selected Work</div>
+  <h2>Things I've built<br>& explored.</h2>
+
+  <div class="portfolio-grid">
+
+    <div class="project-card reveal">
+      <div class="project-icon icon-lime">⚡</div>
+      <h3>AI-Powered Standard Cell Generator</h3>
+      <p>Built AI-driven flows to automate standard cell design and layout — exploring CMOS circuit topologies, predicting RC parasitics ahead of layout, and estimating PPA early in the design cycle, cutting manual effort and iteration time across technology nodes.</p>
+      <div class="tag-list">
+        <span class="tag">Topology Exploration</span>
+        <span class="tag">RC Prediction</span>
+        <span class="tag">PPA Prediction</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-icon icon-coral">📊</div>
+      <h3>Cross-PDK PPA Predictor</h3>
+      <p>Built predictive ML models to estimate Power, Performance, and Area metrics across different Process Design Kits — enabling early-stage design decisions without full implementation.</p>
+      <div class="tag-list">
+        <span class="tag coral">ML Models</span>
+        <span class="tag coral">PDK Migration</span>
+        <span class="tag coral">PPA</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-icon icon-cyan">🔬</div>
+      <h3>Circuit Characterization & Variation Modeling Engine</h3>
+      <p>Built automated characterization flows — spanning characterization recipes, variation modeling, and device aging — to deliver silicon-accurate circuit models at scale for advanced-node libraries.</p>
+      <div class="tag-list">
+        <span class="tag cyan">Characterization</span>
+        <span class="tag cyan">Variation Modeling</span>
+        <span class="tag cyan">Device Aging</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-icon icon-lime">🧠</div>
+      <h3>PhD Research: Defect-Tolerant Circuit Design</h3>
+      <p>Doctoral research at UT Dallas on defect-tolerant circuit design — developing standard cells and design flows engineered to recover timing yield lost to manufacturing variation. The work spanned characterization, modeling, synthesis, place and route, and static timing analysis, with synthesis optimized via the open-source ABC tool and NSGA-II genetic algorithms driving ECO-based defect tolerance.</p>
+      <div class="tag-list">
+        <span class="tag">Defect Tolerance</span>
+        <span class="tag">Timing Yield</span>
+        <span class="tag">NSGA-II</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PUBLICATIONS -->
+<section id="publications">
+  <div class="section-label">Research</div>
+  <h2>Publications</h2>
+
+  <div class="pub-list">
+
+    <div class="pub-item reveal">
+      <div class="pub-title">Shiva Shankar Thiagarajan, Suriyaprakash Natarajan, and Yiorgos Makris, "A Defect Tolerance Framework for Improving Yield."</div>
+      <div class="pub-meta">Proceedings of the <span class="pub-venue">59th ACM/IEEE Design Automation Conference (DAC '22)</span></div>
+    </div>
+
+    <div class="pub-item reveal">
+      <div class="pub-title">J. W. Smith, S. Thiagarajan, R. Willis, Y. Makris, and M. Torlak, "Improved Static Hand Gesture Classification on Deep Convolutional Neural Networks Using Novel Sterile Training Technique."</div>
+      <div class="pub-meta"><span class="pub-venue">IEEE Access</span>, vol. 9, pp. 10893–10902, 2021</div>
+    </div>
+
+    <div class="pub-item reveal">
+      <div class="pub-title">C. Vasileiou, J. W. Smith, S. S. Thiagarajan, M. Nigh, Y. Makris, and M. Torlak, "Efficient CNN-based Super Resolution Algorithms for mmWave Mobile Radar Imaging."</div>
+      <div class="pub-meta"><span class="pub-venue">2022 IEEE International Conference on Image Processing (ICIP)</span>, 2022</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Toolkit</div>
+  <h2>Skills &amp; Technologies</h2>
+
+  <div class="skills-layout">
+    <div>
+      <h3 class="skills-group-title">VLSI &amp; Physical Design</h3>
+      <div class="tools-grid">
+        <div class="tool-item reveal"><div class="tool-icon">🧮</div>Verilog / VHDL</div>
+        <div class="tool-item reveal"><div class="tool-icon">📐</div>SPICE</div>
+        <div class="tool-item reveal"><div class="tool-icon">🔧</div>Synopsys (PrimeTime, ICC)</div>
+        <div class="tool-item reveal"><div class="tool-icon">⚡</div>Cadence (Genus, Innovus, Tempus)</div>
+        <div class="tool-item reveal"><div class="tool-icon">⏱️</div>Static Timing Analysis</div>
+        <div class="tool-item reveal"><div class="tool-icon">🏗️</div>Physical Design</div>
+        <div class="tool-item reveal"><div class="tool-icon">🔬</div>Std Cell Characterization</div>
+        <div class="tool-item reveal"><div class="tool-icon">📜</div>Tcl</div>
+        <div class="tool-item reveal"><div class="tool-icon">📈</div>MATLAB</div>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="skills-group-title">AI, ML &amp; GenAI</h3>
+      <div class="tools-grid">
+        <div class="tool-item reveal"><div class="tool-icon">🐍</div>Python</div>
+        <div class="tool-item reveal"><div class="tool-icon">🧠</div>PyTorch</div>
+        <div class="tool-item reveal"><div class="tool-icon">🤖</div>TensorFlow</div>
+        <div class="tool-item reveal"><div class="tool-icon">🕸️</div>Graph Neural Networks</div>
+        <div class="tool-item reveal"><div class="tool-icon">🎯</div>Reinforcement Learning</div>
+        <div class="tool-item reveal"><div class="tool-icon">🗣️</div>LLM Agents</div>
+        <div class="tool-item reveal"><div class="tool-icon">📚</div>RAG</div>
+        <div class="tool-item reveal"><div class="tool-icon">✍️</div>Prompt Engineering</div>
+        <div class="tool-item reveal"><div class="tool-icon">🎛️</div>Fine-Tuning</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label" style="justify-content:center;">Say Hello</div>
+  <h2>Let's Build Something<br>Remarkable.</h2>
+
+  <div class="contact-box reveal">
+    <p>Silicon, AI, EDA, the semiconductor world — bring a topic, I'll bring the curiosity.</p>
+    <a class="contact-email" href="mailto:shivashankar.thg@gmail.com">shivashankar.thg@gmail.com</a>
+    <div class="contact-links" style="margin-top:2rem;">
+      <a class="contact-link" href="https://www.linkedin.com/in/shiva-shankar-thiagarajan/" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Shiva Thiagarajan © 2026
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  });
+
+  // Mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    navToggle.classList.toggle('open', isOpen);
+    navToggle.setAttribute('aria-expanded', isOpen);
+  });
+  navLinks.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      navToggle.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Intersection observer for reveal animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
